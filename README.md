@@ -9,16 +9,27 @@
 
 ---
 
-## Screenshots
+## Platform Showcase
 
-### Dashboard - Real-Time Analysis
-![Dashboard](Output1.png)
+### Enterprise Dashboard - Real-Time Multi-Agent Analysis
+![Enterprise Dashboard](Output1.png)
+*Live WebSocket-powered dashboard showing real-time progress across all 7 specialist agents. Complete analysis of multiple tickers with instant visual feedback.*
 
-### Signal Generation Results  
-![Signals](output2.png)
+### Signal Generation & Risk Assessment
+![Signal Generation](output2.png)
+*AI-generated trading signals with confidence scores, target prices, stop losses, and comprehensive risk metrics including VaR and Sharpe ratios.*
 
-### Portfolio Optimization
-![Portfolio](output3.png)
+### Portfolio Optimization Results
+![Portfolio Optimization](output3.png)
+*Mean-variance optimized portfolio allocation with expected returns, risk metrics, and diversification analysis across selected securities.*
+
+### Live Agent Processing Pipeline
+![Agent Pipeline](output4.png)
+*Real-time view of the multi-agent orchestrator processing tickers in parallel, showing individual agent completion times and status.*
+
+### Institutional-Grade Investment Reports
+![Investment Report](output7.png)
+*Professionally formatted markdown reports with executive summaries, macro analysis, risk dashboards, and actionable recommendations.*
 
 ---
 
