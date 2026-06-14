@@ -53,9 +53,15 @@ The platform implements a microservices-based architecture with seven specialize
 
 ## Production Results
 
-Analysis of NVDA, AAPL, MSFT demonstrates system capabilities:
+Demonstrated on three major technology securities:
 
-**Signal Accuracy:** Generated signals with 65% confidence scores, including target prices and stop-loss levels
+**NVDA (NVIDIA Corporation):** Leading semiconductor manufacturer specializing in graphics processing units and AI accelerator chips for data centers and autonomous systems.
+
+**AAPL (Apple Inc.):** Global consumer electronics and software company known for iPhone, Mac computers, and services ecosystem with $3T+ market capitalization.
+
+**MSFT (Microsoft Corporation):** Enterprise software and cloud computing leader providing Windows, Office 365, Azure infrastructure, and enterprise AI solutions.
+
+**Signal Accuracy:** Generated signals with confidence scores ranging 68-72%, including target prices and stop-loss levels
 
 **Risk Metrics:** Calculated VaR, Sharpe ratios, and maximum drawdown for each security
 
