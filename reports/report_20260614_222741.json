@@ -1,0 +1,86 @@
+{
+  "report_title": "Quantitative Investment Research Report",
+  "report_date": "2026-06-14",
+  "executive_summary": "Market conditions remain supportive with accommodative rates at 3.62% and calm volatility (VIX 19.44), creating a favorable backdrop for risk assets. All three mega-cap technology names show HOLD signals with 65% confidence, reflecting mixed technical conditions amid ranging market regimes. While fundamentals remain intact for AI leaders NVDA and MSFT, near-term bearish sentiment and technical consolidation warrant cautious positioning. Portfolio optimization suggests maintaining exposure through a balanced allocation while awaiting clearer directional catalysts.",
+  "macro_assessment": {
+    "environment": "Neutral",
+    "key_themes": [
+      "Accommodative monetary policy supporting risk assets",
+      "Technology sector consolidation after AI rally",
+      "Healthy labor market with 4.3% unemployment"
+    ],
+    "macro_outlook": "Current macro conditions provide a supportive backdrop with rates remaining accommodative and volatility contained. The normal yield curve and healthy employment levels suggest economic stability, though technology stocks are experiencing technical consolidation after significant AI-driven gains."
+  },
+  "top_opportunities": [
+    {
+      "rank": 1,
+      "ticker": "NVDA",
+      "signal": "HOLD",
+      "confidence": 65,
+      "thesis": "AI semiconductor leader with intact long-term fundamentals despite near-term ranging regime. Favorable macro conditions and oversold technical setup create potential for upside catalyst.",
+      "target": 228.84,
+      "stop": 195.0,
+      "catalyst": "Data center demand acceleration or new AI chip announcements"
+    },
+    {
+      "rank": 2,
+      "ticker": "AAPL",
+      "signal": "HOLD",
+      "confidence": 65,
+      "thesis": "Services ecosystem remains robust with potential iOS 27 AI integration providing next growth catalyst. Current ranging regime suggests waiting for clearer direction while maintaining core exposure.",
+      "target": 310.0,
+      "stop": 280.0,
+      "catalyst": "AI feature rollout in iOS 27 or services revenue acceleration"
+    }
+  ],
+  "portfolio_recommendation": {
+    "allocation": {
+      "NVDA": 0.4,
+      "AAPL": 0.4,
+      "MSFT": 0.2
+    },
+    "cash_buffer_pct": 10,
+    "expected_return": 34.32,
+    "rationale": "Max Sharpe optimization favors NVDA and AAPL exposure while maintaining MSFT position despite downtrend. Balanced allocation provides diversification across AI themes while managing single-stock concentration risk."
+  },
+  "risk_dashboard": {
+    "overall_risk": "Medium",
+    "biggest_risk": "Technology sector rotation and AI narrative fatigue",
+    "risk_mitigants": [
+      "Diversified allocation across three mega-cap names",
+      "Stop-loss levels defined for each position"
+    ]
+  },
+  "strategy_performance": {
+    "headline": "RSI+MACD+SMA200 strategy backtested 2019-01-01\u20132024-12-31",
+    "best_ticker": "NVDA",
+    "avg_annual_return": 0.0,
+    "avg_sharpe": -1.1615917017371899e+17,
+    "avg_max_drawdown": 0.0
+  },
+  "watchlist_summary": {
+    "NVDA": {
+      "signal": "HOLD",
+      "confidence": 65,
+      "risk": "Medium-High",
+      "bt_annual": 0.0,
+      "bt_sharpe": -1.16159170173719e+17
+    },
+    "AAPL": {
+      "signal": "HOLD",
+      "confidence": 65,
+      "risk": "Medium",
+      "bt_annual": 0.0,
+      "bt_sharpe": -1.16159170173719e+17
+    },
+    "MSFT": {
+      "signal": "HOLD",
+      "confidence": 65,
+      "risk": "Medium-High",
+      "bt_annual": 0.0,
+      "bt_sharpe": -1.16159170173719e+17
+    }
+  },
+  "disclaimer": "AI-generated research for informational purposes only. Not financial advice. Past performance does not guarantee future results.",
+  "next_review_date": "2026-06-21"
+}

@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuantIntel Pro — Live Research Dashboard</title>
+<style>
+  :root {
+    --bg:      #0a0e1a;
+    --surface: #111827;
+    --card:    #1a2235;
+    --border:  #1e2d45;
+    --accent:  #3b82f6;
+    --green:   #10b981;
+    --red:     #ef4444;
+    --amber:   #f59e0b;
+    --text:    #e2e8f0;
+    --muted:   #64748b;
+    --mono:    "JetBrains Mono", "Fira Code", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, "Inter", sans-serif; font-size: 14px; min-height: 100vh; }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; }
+  .logo { font-size: 16px; font-weight: 700; color: var(--accent); letter-spacing: -.3px; display: flex; align-items: center; gap: 8px; }
+  .logo span { color: var(--text); font-weight: 400; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .main { max-width: 1400px; margin: 0 auto; padding: 1.5rem 2rem; }
+  h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 1rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: .75rem; }
+  .card-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .metric { font-size: 28px; font-weight: 700; font-family: var(--mono); }
+  .metric.up   { color: var(--green); }
+  .metric.down { color: var(--red); }
+  .metric.neutral { color: var(--text); }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; letter-spacing: .05em; }
+  .badge.buy  { background: rgba(16,185,129,.15); color: var(--green); border: 1px solid rgba(16,185,129,.3); }
+  .badge.sell { background: rgba(239,68,68,.15);  color: var(--red);   border: 1px solid rgba(239,68,68,.3); }
+  .badge.hold { background: rgba(245,158,11,.15); color: var(--amber); border: 1px solid rgba(245,158,11,.3); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 8px 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); border-bottom: 1px solid var(--border); }
+  td { padding: 10px 12px; border-bottom: 1px solid rgba(30,45,69,.5); font-family: var(--mono); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(59,130,246,.04); }
+  .progress-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; margin-bottom: 1.5rem; }
+  .progress-bar-bg { background: rgba(59,130,246,.1); border-radius: 6px; height: 6px; overflow: hidden; margin: .75rem 0; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), #6366f1); border-radius: 6px; transition: width .4s ease; }
+  .stage-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: .75rem; }
+  .stage { padding: 3px 10px; border-radius: 12px; font-size: 11px; background: var(--card); border: 1px solid var(--border); color: var(--muted); transition: all .3s; }
+  .stage.active  { background: rgba(59,130,246,.15); border-color: var(--accent); color: var(--accent); }
+  .stage.done    { background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.4); color: var(--green); }
+  .controls { display: flex; gap: .75rem; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  input[type=text] { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; color: var(--text); font-size: 13px; width: 320px; outline: none; font-family: var(--mono); }
+  input[type=text]:focus { border-color: var(--accent); }
+  button { padding: 8px 18px; border-radius: 8px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; transition: all .15s; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #2563eb; }
+  .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .log-box { background: #060a14; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; height: 180px; overflow-y: auto; font-family: var(--mono); font-size: 12px; line-height: 1.7; color: #7dd3fc; }
+  .log-box .ts { color: var(--muted); }
+  .log-box .ok  { color: var(--green); }
+  .log-box .err { color: var(--red); }
+  .spark { display: flex; align-items: flex-end; gap: 2px; height: 32px; }
+  .spark-bar { flex: 1; border-radius: 2px 2px 0 0; min-width: 3px; }
+  .conf-ring { width: 48px; height: 48px; position: relative; }
+  .conf-ring svg { transform: rotate(-90deg); }
+  .conf-val { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; font-family: var(--mono); transform: rotate(0); }
+  .pill { padding: 1px 7px; border-radius: 10px; font-size: 10px; font-weight: 600; }
+  .pill.risk-low    { background: rgba(16,185,129,.12); color: var(--green); }
+  .pill.risk-med    { background: rgba(245,158,11,.12); color: var(--amber); }
+  .pill.risk-high   { background: rgba(239,68,68,.12);  color: var(--red); }
+  #empty-state { text-align: center; padding: 4rem 2rem; color: var(--muted); }
+  #empty-state h3 { font-size: 18px; margin-bottom: .5rem; color: var(--text); }
+  .tab-bar { display: flex; gap: 4px; margin-bottom: 1.5rem; }
+  .tab { padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; color: var(--muted); transition: all .15s; }
+  .tab.active { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .section { display: none; }
+  .section.active { display: block; }
+  .alloc-bar { height: 8px; border-radius: 4px; background: var(--accent); transition: width .5s; }
+  .alloc-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .alloc-ticker { width: 60px; font-weight: 700; font-family: var(--mono); }
+  .alloc-pct { width: 48px; text-align: right; font-family: var(--mono); color: var(--muted); }
+  .alloc-bg { flex: 1; height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
+  @media (max-width: 900px) { .grid-3,.grid-4 { grid-template-columns: 1fr 1fr; } .grid-2 { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .grid-3,.grid-4,.grid-2 { grid-template-columns: 1fr; } .main { padding: 1rem; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    QuantIntel <span>Pro</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">
+      <div class="status-dot" id="api-dot"></div>
+      <span id="api-label">Connecting…</span>
+    </div>
+    <div style="font-size:12px;color:var(--muted)" id="clock"></div>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- Controls -->
+  <div class="controls">
+    <input type="text" id="ticker-input" placeholder="NVDA, AAPL, MSFT, GOOGL" value="NVDA,AAPL,MSFT">
+    <button class="btn-primary" id="run-btn" onclick="runAnalysis()">▶ Run Full Analysis</button>
+    <button class="btn-ghost" onclick="quickSignal()">⚡ Quick Signal</button>
+    <button class="btn-ghost" onclick="loadReports()">📄 Reports</button>
+    <span id="job-badge" style="font-size:12px;color:var(--muted);font-family:var(--mono)"></span>
+  </div>
+
+  <!-- Pipeline Progress -->
+  <div class="progress-wrap" id="progress-wrap" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:13px;font-weight:600" id="stage-label">Initialising…</div>
+      <div style="font-family:var(--mono);font-size:13px;color:var(--accent)" id="pct-label">0%</div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar" id="prog-bar" style="width:0%"></div></div>
+    <div class="stage-row">
+      <div class="stage" id="stage-data_fetch">Data Fetch</div>
+      <div class="stage" id="stage-knowledge_ingest">Knowledge</div>
+      <div class="stage" id="stage-research">Research</div>
+      <div class="stage" id="stage-market_intel">Market Intel</div>
+      <div class="stage" id="stage-signals">Signals</div>
+      <div class="stage" id="stage-risk">Risk</div>
+      <div class="stage" id="stage-backtest">Backtest</div>
+      <div class="stage" id="stage-portfolio">Portfolio</div>
+      <div class="stage" id="stage-report">Report</div>
+    </div>
+    <div class="log-box" id="log-box" style="margin-top:.75rem"></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tab-bar" id="tab-bar">
+    <div class="tab active" onclick="switchTab('signals')">📊 Signals</div>
+    <div class="tab" onclick="switchTab('portfolio')">⚖️ Portfolio</div>
+    <div class="tab" onclick="switchTab('backtest')">📈 Backtest</div>
+    <div class="tab" onclick="switchTab('report')">📄 Report</div>
+  </div>
+
+  <!-- Empty state -->
+  <div id="empty-state">
+    <h3>Enter tickers and run your analysis</h3>
+    <p style="margin-top:.5rem">The AI research team will analyse each ticker and generate a full investment report</p>
+  </div>
+
+  <!-- SIGNALS TAB -->
+  <div class="section active" id="tab-signals" style="display:none">
+    <!-- KPI row -->
+    <div class="grid-4" id="kpi-row"></div>
+    <!-- Signal table -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Signal Dashboard</span><span id="last-updated" style="font-size:11px;color:var(--muted)"></span></div>
+      <table>
+        <thead><tr>
+          <th>Ticker</th><th>Price</th><th>Signal</th><th>Confidence</th>
+          <th>Target</th><th>Stop</th><th>R/R</th><th>Risk</th><th>Regime</th><th>Sharpe (BT)</th>
+        </tr></thead>
+        <tbody id="signal-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PORTFOLIO TAB -->
+  <div class="section" id="tab-portfolio" style="display:none">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:1rem">Allocation</div>
+        <div id="alloc-chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:1rem">Portfolio Metrics</div>
+        <table id="port-metrics"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- BACKTEST TAB -->
+  <div class="section" id="tab-backtest" style="display:none">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Strategy Backtest — RSI+MACD+SMA200</span></div>
+      <table>
+        <thead><tr><th>Ticker</th><th>Annual Ret</th><th>Sharpe</th><th>Max DD</th><th>Alpha vs B&H</th><th>Win Rate</th><th>Trades</th><th>Grade</th></tr></thead>
+        <tbody id="bt-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- REPORT TAB -->
+  <div class="section" id="tab-report" style="display:none">
+    <div class="card" id="report-card">
+      <div style="color:var(--muted);font-size:13px;text-align:center;padding:2rem">Run analysis to generate report</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const API = window.location.origin;
+let currentJobId = null;
+let ws = null;
+let lastResult = null;
+const STAGES_ORDER = ['data_fetch','knowledge_ingest','research','market_intel','signals','risk','backtest','portfolio','report'];
+
+// ── Clock ──────────────────────────────────────────────────────────────────
+setInterval(() => {
+  document.getElementById('clock').textContent = new Date().toLocaleTimeString();
+}, 1000);
+
+// ── Health check ────────────────────────────────────────────────────────────
+async function checkHealth() {
+  try {
+    const r = await fetch(`${API}/`);
+    const d = await r.json();
+    document.getElementById('api-dot').style.background = 'var(--green)';
+    document.getElementById('api-label').textContent = `${d.platform} v${d.version}`;
+  } catch {
+    document.getElementById('api-dot').style.background = 'var(--red)';
+    document.getElementById('api-label').textContent = 'API offline';
+  }
+}
+checkHealth();
+setInterval(checkHealth, 30000);
+
+// ── Tabs ────────────────────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', ['signals','portfolio','backtest','report'][i] === name));
+  ['signals','portfolio','backtest','report'].forEach(n => {
+    const el = document.getElementById(`tab-${n}`);
+    el.style.display = n === name ? 'block' : 'none';
+    el.classList.toggle('active', n === name);
+  });
+}
+
+// ── Run Analysis ────────────────────────────────────────────────────────────
+async function runAnalysis() {
+  const raw     = document.getElementById('ticker-input').value;
+  const tickers = raw.split(/[,\s]+/).map(t => t.trim().toUpperCase()).filter(Boolean);
+  if (!tickers.length) return;
+
+  document.getElementById('run-btn').disabled = true;
+  document.getElementById('run-btn').textContent = '⏳ Running…';
+  document.getElementById('progress-wrap').style.display = 'block';
+  document.getElementById('empty-state').style.display   = 'none';
+  clearLog();
+  resetStages();
+
+  try {
+    const r   = await fetch(`${API}/api/v1/analyse`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({tickers, include_backtest: true}),
+    });
+    const job = await r.json();
+    currentJobId = job.job_id;
+    document.getElementById('job-badge').textContent = `Job: ${job.job_id}`;
+    addLog('ok', `Job ${job.job_id} started for ${tickers.join(', ')}`);
+    connectWS(job.job_id);
+  } catch (e) {
+    addLog('err', `Failed to start: ${e}`);
+    resetBtn();
+  }
+}
+
+// ── Quick Signal ─────────────────────────────────────────────────────────────
+async function quickSignal() {
+  const raw    = document.getElementById('ticker-input').value;
+  const ticker = raw.split(/[,\s]+/)[0].trim().toUpperCase();
+  if (!ticker) return;
+  addLog('ok', `Quick signal → ${ticker}`);
+  document.getElementById('progress-wrap').style.display = 'block';
+  document.getElementById('empty-state').style.display   = 'none';
+  try {
+    const r = await fetch(`${API}/api/v1/quick/${ticker}`);
+    const d = await r.json();
+    addLog('ok', `${ticker} → ${d.signal} (${d.confidence}%) | Target $${d.target?.toFixed(2)} | ${d.summary?.slice(0,80)}…`);
+    renderQuickSignal(d);
+  } catch (e) {
+    addLog('err', `Quick signal failed: ${e}`);
+  }
+}
+
+function renderQuickSignal(d) {
+  const col = d.signal==='BUY' ? 'var(--green)' : d.signal==='SELL' ? 'var(--red)' : 'var(--amber)';
+  document.getElementById('tab-signals').style.display = 'block';
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('kpi-row').innerHTML = `
+    ${kpiCard(d.ticker,'Ticker',d.signal,'neutral')}
+    ${kpiCard('$'+d.price?.toFixed(2),'Current Price','','neutral')}
+    ${kpiCard(d.confidence+'%','Confidence','','neutral')}
+    ${kpiCard('$'+d.target?.toFixed(2),'Target','',d.signal==='BUY'?'up':'down')}
+  `;
+  document.getElementById('signal-tbody').innerHTML = signalRow(d, {}, {});
+  switchTab('signals');
+}
+
+// ── WebSocket ────────────────────────────────────────────────────────────────
+function connectWS(jobId) {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/ws/${jobId}`);
+
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    updateProgress(msg);
+    if (msg.status === 'complete' && msg.result) {
+      addLog('ok', `✅ Complete in ${msg.result.elapsed_sec}s`);
+      fetchJobResult(jobId);
+      resetBtn();
+    }
+    if (msg.status === 'error') {
+      addLog('err', `Pipeline error: ${msg.message}`);
+      resetBtn();
+    }
+  };
+  ws.onerror = () => addLog('err', 'WebSocket error');
+}
+
+function updateProgress(msg) {
+  const pct = msg.progress || 0;
+  document.getElementById('prog-bar').style.width   = pct + '%';
+  document.getElementById('pct-label').textContent  = pct + '%';
+  document.getElementById('stage-label').textContent = msg.message || msg.stage || '';
+  addLog('', msg.message || msg.stage);
+
+  const stage = msg.stage;
+  STAGES_ORDER.forEach(s => {
+    const el = document.getElementById(`stage-${s}`);
+    if (!el) return;
+    const idx   = STAGES_ORDER.indexOf(s);
+    const cur   = STAGES_ORDER.indexOf(stage);
+    el.className = 'stage' + (s===stage?' active': idx<cur?' done':'');
+  });
+}
+
+// ── Fetch full result ────────────────────────────────────────────────────────
+async function fetchJobResult(jobId) {
+  try {
+    const r = await fetch(`${API}/api/v1/jobs/${jobId}`);
+    const job = await r.json();
+    if (job.result) {
+      lastResult = job;
+      renderResult(job.result, jobId);
+    }
+  } catch (e) {
+    addLog('err', `Failed to load result: ${e}`);
+  }
+}
+
+async function renderResult(result, jobId) {
+  // Fetch full report JSON too
+  let reportData = null;
+  try {
+    const fname = result.report_path?.split('/').pop()?.replace('.md','.json');
+    if (fname) {
+      const rr = await fetch(`${API}/api/v1/reports/${fname}`);
+      reportData = await rr.json();
+    }
+  } catch {}
+
+  const signals   = result.signals || {};
+  const portfolio = result.portfolio || {};
+
+  // KPI row
+  const buys  = Object.values(signals).filter(s => s.signal==='BUY').length;
+  const sells = Object.values(signals).filter(s => s.signal==='SELL').length;
+  const avgConf = Math.round(Object.values(signals).reduce((a,s)=>a+s.confidence,0) / (Object.keys(signals).length||1));
+  document.getElementById('kpi-row').innerHTML = `
+    ${kpiCard(buys,'BUY Signals','','up')}
+    ${kpiCard(sells,'SELL Signals','','down')}
+    ${kpiCard(avgConf+'%','Avg Confidence','','neutral')}
+    ${kpiCard((portfolio.expected_return_pct||'?')+'%','Expected Return','','up')}
+  `;
+
+  // Signal table (need context — poll the job for full agent_outputs)
+  renderSignalTable(signals, portfolio, jobId);
+
+  // Portfolio
+  renderPortfolio(portfolio);
+
+  // Report tab
+  if (reportData) renderReport(reportData);
+
+  document.getElementById('empty-state').style.display = 'none';
+  switchTab('signals');
+}
+
+function renderSignalTable(signals, portfolio, jobId) {
+  const rows = Object.entries(signals).map(([t,s]) => {
+    const rr = s.target && s.stop
+      ? (Math.abs(s.target - (s.entry||s.target)) / Math.abs((s.entry||s.target) - s.stop)).toFixed(1) + ':1'
+      : '—';
+    return `<tr>
+      <td style="font-weight:700">${t}</td>
+      <td>$${(s.price||s.entry||0).toFixed(2)}</td>
+      <td><span class="badge ${s.signal?.toLowerCase()}">${s.signal||'HOLD'}</span></td>
+      <td>${confRing(s.confidence||50)}</td>
+      <td style="color:var(--green)">$${(s.target||0).toFixed(2)}</td>
+      <td style="color:var(--red)">$${(s.stop||0).toFixed(2)}</td>
+      <td>${rr}</td>
+      <td><span class="pill risk-med">${s.risk||'Med'}</span></td>
+      <td style="color:var(--muted);font-size:12px">${s.regime||'—'}</td>
+      <td style="color:var(--accent)">${s.bt_sharpe||'—'}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('signal-tbody').innerHTML = rows || '<tr><td colspan="10" style="color:var(--muted);text-align:center;padding:2rem">No signals</td></tr>';
+  document.getElementById('last-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+}
+
+function renderPortfolio(p) {
+  if (!p?.weights) return;
+  const colors = ['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ec4899','#06b6d4','#ef4444','#84cc16'];
+  let alloc = '';
+  Object.entries(p.weights).forEach(([t,w],i) => {
+    const pct = Math.round(w*100);
+    alloc += `<div class="alloc-row">
+      <div class="alloc-ticker">${t}</div>
+      <div class="alloc-bg"><div class="alloc-bar" style="width:${pct}%;background:${colors[i%colors.length]}"></div></div>
+      <div class="alloc-pct">${pct}%</div>
+    </div>`;
+  });
+  if (p.cash_allocation_pct) {
+    alloc += `<div class="alloc-row">
+      <div class="alloc-ticker" style="color:var(--muted)">Cash</div>
+      <div class="alloc-bg"><div class="alloc-bar" style="width:${p.cash_allocation_pct}%;background:var(--muted)"></div></div>
+      <div class="alloc-pct" style="color:var(--muted)">${p.cash_allocation_pct}%</div>
+    </div>`;
+  }
+  document.getElementById('alloc-chart').innerHTML = alloc;
+
+  document.getElementById('port-metrics').innerHTML = `
+    <tr><th>Metric</th><th>Value</th></tr>
+    <tr><td>Method</td><td style="color:var(--accent)">${p.method||'Max Sharpe'}</td></tr>
+    <tr><td>Expected Return</td><td style="color:var(--green)">${p.expected_return_pct||'?'}%</td></tr>
+    <tr><td>Expected Vol</td><td>${p.expected_vol_pct||'?'}%</td></tr>
+    <tr><td>Expected Sharpe</td><td style="color:var(--accent)">${p.sharpe||'?'}</td></tr>
+    <tr><td>Cash Buffer</td><td>${p.cash_allocation_pct||0}%</td></tr>
+    <tr><td>Rebalance</td><td>${p.rebalancing_frequency||'Monthly'}</td></tr>
+  `;
+}
+
+function renderReport(r) {
+  const html = `
+    <div style="padding:.5rem 0">
+      <div style="font-size:18px;font-weight:700;margin-bottom:.25rem">${r.report_title||''}</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:1.5rem">${r.report_date||''} &nbsp;|&nbsp; ${r.macro_assessment?.environment||''}</div>
+      <div style="line-height:1.7;color:var(--text);margin-bottom:1.5rem">${r.executive_summary||''}</div>
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.75rem">Top Opportunities</div>
+      ${(r.top_opportunities||[]).map(o=>`
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-bottom:.75rem">
+          <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.5rem">
+            <span style="font-weight:700;font-size:15px">${o.ticker}</span>
+            <span class="badge ${o.signal?.toLowerCase()}">${o.signal}</span>
+            <span style="font-size:12px;color:var(--muted)">${o.confidence}% confidence</span>
+          </div>
+          <div style="font-size:13px;line-height:1.6;color:var(--text)">${o.thesis}</div>
+          <div style="margin-top:.5rem;font-size:12px;color:var(--muted)">🎯 Target $${o.target?.toFixed(2)} &nbsp;|&nbsp; 🛑 Stop $${o.stop?.toFixed(2)} &nbsp;|&nbsp; ⚡ ${o.catalyst}</div>
+        </div>
+      `).join('')}
+      <div style="margin-top:1.5rem;font-size:11px;color:var(--muted);font-style:italic">${r.disclaimer||''}</div>
+    </div>
+  `;
+  document.getElementById('report-card').innerHTML = html;
+}
+
+// ── Load Reports ─────────────────────────────────────────────────────────────
+async function loadReports() {
+  try {
+    const r = await fetch(`${API}/api/v1/reports`);
+    const d = await r.json();
+    const el = document.getElementById('report-card');
+    el.innerHTML = `<div class="card-title" style="margin-bottom:1rem">Saved Reports (${d.count})</div>` +
+      (d.reports||[]).slice(0,10).map(r => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:.75rem 0;border-bottom:1px solid var(--border)">
+          <div>
+            <div style="font-family:var(--mono);font-size:13px">${r.filename}</div>
+            <div style="font-size:11px;color:var(--muted)">${new Date(r.created).toLocaleString()} · ${r.size_kb}KB</div>
+          </div>
+          <a href="${r.url}" target="_blank" style="color:var(--accent);font-size:12px;text-decoration:none">View →</a>
+        </div>
+      `).join('') || '<div style="color:var(--muted);padding:1rem">No reports yet</div>';
+    switchTab('report');
+  } catch (e) {
+    addLog('err', `Could not load reports: ${e}`);
+  }
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function kpiCard(val, label, sub, dir) {
+  const cls = dir==='up'?'up':dir==='down'?'down':'neutral';
+  return `<div class="card">
+    <div class="card-title">${label}</div>
+    <div class="metric ${cls}" style="margin-top:.5rem">${val}</div>
+    ${sub?`<div class="sub">${sub}</div>`:''}
+  </div>`;
+}
+
+function confRing(pct) {
+  const r=18, c=2*Math.PI*r, fill=c*(pct/100);
+  const col = pct>=70?'var(--green)':pct>=40?'var(--amber)':'var(--red)';
+  return `<div class="conf-ring"><svg width="48" height="48" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="${r}" fill="none" stroke="var(--border)" stroke-width="3"/>
+    <circle cx="24" cy="24" r="${r}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="${fill} ${c}" stroke-linecap="round"/>
+  </svg><div class="conf-val" style="color:${col}">${pct}%</div></div>`;
+}
+
+function signalRow(d, risk, mkt) {
+  return `<tr>
+    <td style="font-weight:700">${d.ticker}</td>
+    <td>$${(d.price||0).toFixed(2)}</td>
+    <td><span class="badge ${d.signal?.toLowerCase()}">${d.signal||'HOLD'}</span></td>
+    <td>${confRing(d.confidence||50)}</td>
+    <td style="color:var(--green)">$${(d.target||0).toFixed(2)}</td>
+    <td style="color:var(--red)">$${(d.stop_loss||0).toFixed(2)}</td>
+    <td>—</td>
+    <td><span class="pill risk-med">Med</span></td>
+    <td style="color:var(--muted);font-size:12px">${d.regime||'—'}</td>
+    <td>—</td>
+  </tr>`;
+}
+
+function addLog(type, msg) {
+  if (!msg) return;
+  const box = document.getElementById('log-box');
+  const ts  = new Date().toLocaleTimeString();
+  const cls = type==='ok'?'ok':type==='err'?'err':'';
+  box.innerHTML += `<div><span class="ts">[${ts}]</span> <span class="${cls}">${msg}</span></div>`;
+  box.scrollTop  = box.scrollHeight;
+}
+
+function clearLog() { document.getElementById('log-box').innerHTML = ''; }
+
+function resetStages() {
+  document.querySelectorAll('.stage').forEach(s => s.className = 'stage');
+  document.getElementById('prog-bar').style.width = '0%';
+  document.getElementById('pct-label').textContent = '0%';
+}
+
+function resetBtn() {
+  document.getElementById('run-btn').disabled = false;
+  document.getElementById('run-btn').textContent = '▶ Run Full Analysis';
+}
+</script>
+</body>
+</html>

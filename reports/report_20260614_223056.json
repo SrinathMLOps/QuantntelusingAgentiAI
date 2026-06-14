@@ -1,0 +1,86 @@
+{
+  "report_title": "Quantitative Investment Research Report",
+  "report_date": "2026-06-14",
+  "executive_summary": "Technology megacaps face mixed technical signals amid supportive macro conditions with 3.62% rates and calm VIX at 19.44. All three positions warrant HOLD ratings with 65% confidence as ranging patterns dominate near-term price action. Portfolio optimization suggests 40% NVDA, 40% AAPL, 20% MSFT allocation targeting 34.32% expected returns. Accommodative monetary policy and healthy employment provide constructive backdrop despite bearish technical momentum across the sector.",
+  "macro_assessment": {
+    "environment": "Neutral",
+    "key_themes": [
+      "Accommodative monetary policy supporting risk assets",
+      "Technology sector consolidation phase",
+      "Healthy labor market underpinning consumer demand"
+    ],
+    "macro_outlook": "Current macro environment remains supportive for technology equities with rates at 3.62% providing adequate liquidity without excessive tightening. Normal yield curve at 0.39% and calm volatility suggest stable conditions for patient capital deployment."
+  },
+  "top_opportunities": [
+    {
+      "rank": 1,
+      "ticker": "NVDA",
+      "signal": "HOLD",
+      "confidence": 65,
+      "thesis": "AI infrastructure leader maintains long-term secular growth trajectory despite near-term ranging pattern. Current technical consolidation provides opportunity for patient accumulation ahead of next growth phase.",
+      "target": 228.84,
+      "stop": 195.0,
+      "catalyst": "Data center capex acceleration and AI model scaling"
+    },
+    {
+      "rank": 2,
+      "ticker": "AAPL",
+      "signal": "HOLD",
+      "confidence": 65,
+      "thesis": "Services ecosystem and iPhone replacement cycle remain intact despite supply chain headwinds from Indian regulatory issues. Strong balance sheet and capital allocation provide downside protection.",
+      "target": 310.0,
+      "stop": 280.0,
+      "catalyst": "iPhone 18 launch cycle and services growth acceleration"
+    }
+  ],
+  "portfolio_recommendation": {
+    "allocation": {
+      "NVDA": 0.4,
+      "AAPL": 0.4,
+      "MSFT": 0.2
+    },
+    "cash_buffer_pct": 10,
+    "expected_return": 34.32,
+    "rationale": "Max Sharpe optimization favors NVDA and AAPL exposure while maintaining MSFT position for cloud diversification. 10% cash buffer provides flexibility for tactical rebalancing during volatility spikes."
+  },
+  "risk_dashboard": {
+    "overall_risk": "Medium",
+    "biggest_risk": "Technology sector rotation and AI investment fatigue",
+    "risk_mitigants": [
+      "Diversified exposure across AI, consumer, and enterprise segments",
+      "Accommodative macro environment providing liquidity support"
+    ]
+  },
+  "strategy_performance": {
+    "headline": "RSI+MACD+SMA200 strategy backtested 2019-01-01\u20132024-12-31",
+    "best_ticker": "NVDA",
+    "avg_annual_return": 0.0,
+    "avg_sharpe": -1.1615917017371899e+17,
+    "avg_max_drawdown": 0.0
+  },
+  "watchlist_summary": {
+    "NVDA": {
+      "signal": "HOLD",
+      "confidence": 65,
+      "risk": "Medium-High",
+      "bt_annual": 0.0,
+      "bt_sharpe": -1.16159170173719e+17
+    },
+    "AAPL": {
+      "signal": "HOLD",
+      "confidence": 65,
+      "risk": "Medium",
+      "bt_annual": 0.0,
+      "bt_sharpe": -1.16159170173719e+17
+    },
+    "MSFT": {
+      "signal": "HOLD",
+      "confidence": 65,
+      "risk": "Medium-High",
+      "bt_annual": 0.0,
+      "bt_sharpe": -1.16159170173719e+17
+    }
+  },
+  "disclaimer": "AI-generated research for informational purposes only. Not financial advice. Past performance does not guarantee future results.",
+  "next_review_date": "2026-06-21"
+}
